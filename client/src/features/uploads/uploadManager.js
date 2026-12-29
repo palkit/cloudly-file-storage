@@ -143,7 +143,7 @@ export async function enqueueFiles(files, dispatch, config, destination = {}) {
   partLimiter.setLimit(Math.max(1, Math.min(3, config.concurrency || 3)));
   for (const file of files) {
     const id = crypto.randomUUID();
-    if (file.size > config.maxFileSizeBytes) {
+    if (Number.isFinite(config.maxFileSizeBytes) && file.size > config.maxFileSizeBytes) {
       dispatch(uploadAdded({ id, name: file.name, size: file.size, uploadedBytes: 0, progress: 0, status: "failed", canRetry: false, error: "This file is larger than your configured upload limit.", activeParts: [] }));
       continue;
     }

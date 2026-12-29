@@ -25,9 +25,9 @@ export default function AppRoutes({ apiStatus }) {
         <Route element={<DriveLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/files" element={<FilesPage />} />
-          <Route path="/starred" element={<FileCollectionsPage view="starred" />} />
-          <Route path="/duplicates" element={<FileCollectionsPage view="duplicates" />} />
-          <Route path="/trash" element={<FileCollectionsPage view="trash" />} />
+          <Route path="/starred" element={<FileCollectionsPage key="starred" view="starred" />} />
+          <Route path="/duplicates" element={<FileCollectionsPage key="duplicates" view="duplicates" />} />
+          <Route path="/trash" element={<FileCollectionsPage key="trash" view="trash" />} />
           <Route path="/shared-links" element={<SharedLinksPage />} />
         </Route>
       </Route>

@@ -2,6 +2,7 @@ import app from "./app.js";
 import { connectToDatabase, disconnectFromDatabase } from "./config/database.js";
 import { env } from "./config/env.js";
 import { startCleanupScheduler } from "./modules/uploads/cleanup.scheduler.js";
+import { startDeletionWorker } from "./modules/files/deletion-job.service.js";
 import { migrateLegacyDefaultStorageLimits } from "./modules/users/storage-quota-migration.service.js";
 
 const server = app.listen(env.port, () => {
@@ -9,6 +10,7 @@ const server = app.listen(env.port, () => {
 });
 
 let stopCleanup = () => {};
+let stopDeletionWorker = () => {};
 if (env.mongoUri) {
   connectToDatabase(env.mongoUri)
     .then(() => {
@@ -19,6 +21,7 @@ if (env.mongoUri) {
         })
         .catch((error) => console.warn("Default storage quota migration deferred", error.name ?? "Error"));
       stopCleanup = startCleanupScheduler();
+      stopDeletionWorker = startDeletionWorker();
     })
     .catch((error) => console.error("MongoDB connection failed", error.name));
 } else {
@@ -32,6 +35,7 @@ async function shutdown(signal) {
   isShuttingDown = true;
   console.info(`Received ${signal}; shutting down`);
   stopCleanup();
+  stopDeletionWorker();
 
   server.close(async () => {
     await disconnectFromDatabase();

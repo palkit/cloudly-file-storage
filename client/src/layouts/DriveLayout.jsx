@@ -10,6 +10,7 @@ import { clearAuthentication } from "../features/auth/authSlice.js";
 import { getUploadSessions } from "../features/uploads/uploadService.js";
 import { uploadsRestored } from "../features/uploads/uploadSlice.js";
 import { getStorageSummary } from "../features/files/fileService.js";
+import DeletionQueueStatus from "../features/files/DeletionQueueStatus.jsx";
 
 const formatQuota = (bytes = 0) => {
   if (bytes >= 1024 ** 3) return `${(bytes / (1024 ** 3)).toFixed(bytes >= 10 * 1024 ** 3 ? 0 : 1)} GB`;
@@ -49,7 +50,7 @@ export default function DriveLayout() {
   const linkClass = ({ isActive }) => `mobile-drive-nav-link flex min-w-0 items-center justify-center gap-1 rounded-xl px-1 py-2 text-[11px] font-semibold transition md:justify-start md:gap-3 md:px-3.5 md:py-2.5 md:text-sm ${isActive ? "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100" : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"}`;
   const initials = user?.name?.split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("") || "C";
   return <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_#eef2ff_0,_#f7f8fc_38rem)] md:flex">
-    <aside className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 px-4 py-2.5 backdrop-blur md:fixed md:inset-y-0 md:flex md:w-64 md:flex-col md:overflow-y-auto md:border-b-0 md:border-r md:px-5 md:py-7">
+    <aside className="drive-sidebar sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 px-4 py-2.5 backdrop-blur md:fixed md:inset-y-0 md:flex md:w-64 md:flex-col md:overflow-y-auto md:border-b-0 md:border-r md:px-5 md:py-7">
       <div className="flex items-center justify-between gap-3"><a href="/dashboard" className="flex min-w-0 items-center gap-2.5 font-semibold tracking-tight text-slate-900"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-200"><Cloud size={20} /></span><span className="text-lg">cloudly</span></a><div className="flex shrink-0 items-center gap-2"><ThemeToggle compact /><button onClick={signOut} title="Sign out" aria-label="Sign out" className="grid size-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 md:hidden"><LogOut size={16} /></button></div></div>
       <nav aria-label="Main navigation" className="mobile-drive-nav mt-2 grid grid-cols-3 gap-1 border-t border-slate-100 pt-2 md:mt-8 md:flex md:flex-col md:gap-1 md:border-0 md:pt-0">
         <NavLink to="/dashboard" className={linkClass}><LayoutDashboard size={16} className="shrink-0" /><span className="truncate">Overview</span></NavLink>
@@ -64,6 +65,7 @@ export default function DriveLayout() {
       <div className="mt-auto hidden border-t border-slate-100 pt-5 md:block"><div className="flex items-center gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-slate-100 text-xs font-bold text-slate-600">{initials}</span><div className="min-w-0"><div className="truncate text-sm font-semibold text-slate-800">{user?.name}</div><div className="truncate text-[11px] text-slate-500">{user?.email}</div></div></div><button onClick={signOut} className="mt-4 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-800"><LogOut size={16} /> Sign out</button></div>
     </aside>
     <main className="min-w-0 flex-1 px-4 py-6 sm:px-7 md:ml-64 md:px-10 md:py-9 xl:px-14">
+      <DeletionQueueStatus key={user?.id ?? user?._id} userId={user?.id ?? user?._id} />
       <Outlet />
       <UploadQueue />
     </main>

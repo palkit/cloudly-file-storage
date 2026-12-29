@@ -12,7 +12,7 @@ function iconFor(mime = "") {
   return File;
 }
 
-export default function FileThumbnail({ file, onOpen, resolvePreview }) {
+export default function FileThumbnail({ file, onOpen, resolvePreview, selecting = false }) {
   const [url, setUrl] = useState("");
   const [failed, setFailed] = useState(false);
   const [duration, setDuration] = useState("");
@@ -28,7 +28,7 @@ export default function FileThumbnail({ file, onOpen, resolvePreview }) {
     return () => { active = false; };
   }, [file.id, visual, resolvePreview]);
   const Icon = isArchive(mime, file.originalName) ? Archive : iconFor(mime);
-  return <button type="button" onClick={onOpen} className="group relative grid aspect-[4/3] w-full place-items-center overflow-hidden bg-slate-100 text-indigo-600" aria-label={`Preview ${file.originalName}`}>
+  return <button type="button" onClick={onOpen} className="group relative grid aspect-[4/3] w-full place-items-center overflow-hidden bg-slate-100 text-indigo-600" aria-label={`${selecting ? "Select" : "Preview"} ${file.originalName}`}>
     {kind === "image" && url && !failed
       ? <img src={url} alt="" loading="lazy" className="h-full w-full object-cover transition group-hover:scale-[1.02]" onError={() => setFailed(true)} />
       : kind === "pdf" && url && !failed

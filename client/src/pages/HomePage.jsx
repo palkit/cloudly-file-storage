@@ -1,4 +1,4 @@
-import { ArrowUpRight, Cloud, Database, HardDrive, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Cloud, FileText, HardDrive, Link2, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import ThemeToggle from "../components/ThemeToggle.jsx";
 
@@ -46,7 +46,10 @@ export default function HomePage({ apiStatus }) {
             <Link to="/register" className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-indigo-200 transition hover:bg-indigo-700">
               Create your account <ArrowUpRight size={16} />
             </Link>
-            <span className="text-sm text-slate-500">Private cloud storage · secure sharing</span>
+            <span className="inline-flex items-center gap-2 text-sm text-slate-500">
+              <Link2 size={16} className="shrink-0 text-indigo-600" />
+              Recipients can open shared links without signing in.
+            </span>
           </div>
         </div>
 
@@ -68,9 +71,9 @@ export default function HomePage({ apiStatus }) {
           </div>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl border border-slate-200 p-4">
-              <Database className="text-indigo-600" size={19} />
-              <p className="mt-3 text-sm font-semibold text-slate-800">Metadata in MongoDB</p>
-              <p className="mt-1 text-xs leading-5 text-slate-500">Account, file details, and sharing settings.</p>
+              <FileText className="text-indigo-600" size={19} />
+              <p className="mt-3 text-sm font-semibold text-slate-800">File details</p>
+              <p className="mt-1 text-xs leading-5 text-slate-500">Names, folders, and sharing settings in one place.</p>
             </div>
             <div className="rounded-2xl border border-slate-200 p-4">
               <Cloud className="text-indigo-600" size={19} />

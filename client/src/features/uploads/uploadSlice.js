@@ -2,7 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
   items: [],
-  config: { maxFileSizeBytes: 104857600, chunkSizeBytes: 10485760, concurrency: 3 },
+  config: { maxFileSizeBytes: null, chunkSizeBytes: 10485760, concurrency: 3 },
 };
 
 const uploadSlice = createSlice({

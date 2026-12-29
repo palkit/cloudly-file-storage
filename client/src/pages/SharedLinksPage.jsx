@@ -44,6 +44,8 @@ export default function SharedLinksPage() {
 
   useEffect(() => { void load(); }, [load]);
 
+  const visibleShares = data.shares.filter((share) => share.resourceAvailable);
+
   async function handleRevoke(share) {
     if (!window.confirm(`Revoke the link for “${share.resourceName}”? People with the link will lose access.`)) return;
     setRevokingId(share.id);
@@ -77,8 +79,8 @@ export default function SharedLinksPage() {
 
     <section aria-label="Your share links" className="mt-5 space-y-3">
       {loading && !data.shares.length && <>{[0, 1, 2].map((item) => <div key={item} className="h-28 animate-pulse rounded-2xl border border-slate-200 bg-white" />)}</>}
-      {!loading && !error && !data.shares.length && <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center"><span className="mx-auto grid size-12 place-items-center rounded-2xl bg-indigo-50 text-indigo-600"><Share2 size={21} /></span><h2 className="mt-4 text-base font-bold text-slate-800">No shared links yet</h2><p className="mx-auto mt-1 max-w-md text-sm leading-6 text-slate-500">When you create a link from a file or folder in My Drive, it will appear here for easy management.</p></div>}
-      {data.shares.map((share) => {
+      {!loading && !error && !visibleShares.length && <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center"><span className="mx-auto grid size-12 place-items-center rounded-2xl bg-indigo-50 text-indigo-600"><Share2 size={21} /></span><h2 className="mt-4 text-base font-bold text-slate-800">{data.pagination.totalPages > 1 ? "No available links on this page" : "No shared links yet"}</h2><p className="mx-auto mt-1 max-w-md text-sm leading-6 text-slate-500">When you create a link from a file or folder in My Drive, it will appear here for easy management.</p></div>}
+      {visibleShares.map((share) => {
         const status = shareStatus(share);
         const ResourceIcon = share.resourceType === "folder" ? Folder : FileText;
         return <article key={share.id} className="shared-links-card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">

@@ -106,9 +106,15 @@ export async function setFileStarred(userId, fileId, isStarred) {
   return publicFile(file);
 }
 
-export async function listTrashedFiles(userId) {
-  const files = await File.find({ userId, status: "trashed" }).sort({ updatedAt: -1, _id: -1 }).limit(500);
-  return { files: files.map(publicFile) };
+export async function listTrashedFiles(userId, requestedPage = 1) {
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const pageSize = 500;
+  const filter = { userId, status: "trashed" };
+  const [files, total] = await Promise.all([
+    File.find(filter).sort({ updatedAt: -1, _id: -1 }).skip((page - 1) * pageSize).limit(pageSize),
+    File.countDocuments(filter),
+  ]);
+  return { files: files.map(publicFile), pagination: { page, totalPages: Math.ceil(total / pageSize), total } };
 }
 
 export async function findDuplicateCandidates(userId, { fileName, size, mimeType }) {
@@ -298,7 +304,8 @@ export async function getFileActivity(userId, fileId) {
   };
 }
 
-export async function getAnalytics(userId, days) {
+export async function getAnalytics(userId, days, topPage = 1) {
+  const topPageSize = 20;
   const start = new Date();
   start.setUTCHours(0, 0, 0, 0);
   start.setUTCDate(start.getUTCDate() - days + 1);
@@ -314,11 +321,12 @@ export async function getAnalytics(userId, days) {
         topFiles: [
           { $match: { type: "grant_requested" } },
           { $group: { _id: "$fileId", grants: { $sum: 1 } } },
-          { $sort: { grants: -1 } },
-          { $limit: 5 },
+          { $sort: { grants: -1, _id: 1 } },
           { $lookup: { from: File.collection.name, localField: "_id", foreignField: "_id", as: "file" } },
           { $unwind: "$file" },
           { $match: { "file.userId": ownerId, "file.status": "ready" } },
+          { $skip: (topPage - 1) * topPageSize },
+          { $limit: topPageSize + 1 },
           { $project: { _id: 0, fileId: { $toString: "$file._id" }, fileName: "$file.originalName", grants: 1 } },
         ],
       } },
@@ -336,7 +344,8 @@ export async function getAnalytics(userId, days) {
   return {
     days,
     daily: [...daily.values()],
-    topFiles: grouped[0]?.topFiles ?? [],
+    topFiles: (grouped[0]?.topFiles ?? []).slice(0, topPageSize),
+    topFilesHasMore: (grouped[0]?.topFiles?.length ?? 0) > topPageSize,
     recentUploads: recentFiles.map((file) => ({ name: file.originalName, size: file.size, mimeType: file.mimeType, uploadDate: file.uploadDate })),
   };
 }

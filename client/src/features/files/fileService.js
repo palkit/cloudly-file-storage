@@ -5,8 +5,8 @@ export async function getDashboard() {
   return data.dashboard;
 }
 
-export async function getAnalytics(days = 14) {
-  const { data } = await apiClient.get("/api/v1/dashboard/analytics", { params: { days } });
+export async function getAnalytics(days = 14, topPage = 1) {
+  const { data } = await apiClient.get("/api/v1/dashboard/analytics", { params: { days, topPage } });
   return data.analytics;
 }
 
@@ -75,6 +75,17 @@ export async function deleteFile(fileId) {
   return data.file;
 }
 
+export async function queueDeletion(mode, items) {
+  const { data } = await apiClient.post("/api/v1/deletion-jobs", { mode, items });
+  window.dispatchEvent(new CustomEvent("cloudly:deletion-queued", { detail: data.job }));
+  return data.job;
+}
+
+export async function getDeletionJobs() {
+  const { data } = await apiClient.get("/api/v1/deletion-jobs");
+  return data.jobs ?? [];
+}
+
 export async function getStarredFiles() {
   const { data } = await apiClient.get("/api/v1/files/starred");
   return data.files;
@@ -86,8 +97,16 @@ export async function setFileStarred(fileId, isStarred) {
 }
 
 export async function getTrashedFiles() {
-  const { data } = await apiClient.get("/api/v1/files/trash");
-  return data.files;
+  const files = [];
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const { data } = await apiClient.get("/api/v1/files/trash", { params: { page } });
+    files.push(...(data.files ?? []));
+    totalPages = data.pagination?.totalPages ?? 1;
+    page += 1;
+  } while (page <= totalPages);
+  return files;
 }
 
 export async function restoreFile(fileId) {

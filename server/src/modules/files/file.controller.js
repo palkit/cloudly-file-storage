@@ -32,7 +32,9 @@ export async function dashboard(request, response) {
 
 export async function analytics(request, response) {
   const days = parseAnalyticsDays(request.query.days);
-  response.status(200).json({ analytics: await getAnalytics(request.auth.userId, days) });
+  const topPage = Number(request.query.topPage ?? 1);
+  if (!Number.isSafeInteger(topPage) || topPage < 1 || topPage > 100_000) throw new ApiError(400, "PAGINATION_INVALID", "Page must be a positive integer.");
+  response.status(200).json({ analytics: await getAnalytics(request.auth.userId, days, topPage) });
 }
 
 export async function list(request, response) {
@@ -44,7 +46,7 @@ export async function starred(request, response) {
 }
 
 export async function trash(request, response) {
-  response.status(200).json(await listTrashedFiles(request.auth.userId));
+  response.status(200).json(await listTrashedFiles(request.auth.userId, Number(request.query.page ?? 1)));
 }
 
 export async function duplicates(request, response) {

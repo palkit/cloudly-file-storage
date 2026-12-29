@@ -172,12 +172,17 @@ export async function deleteFolder(ownerId, folderId) {
   const folder = await ownedFolder(ownerId, folderId);
   const [hasChildren, hasFiles] = await Promise.all([
     Folder.exists({ ownerId, parentId: folder._id }),
-    File.exists({ userId: ownerId, folderId: folder._id, status: { $ne: "deleted" } }),
+    File.exists({ userId: ownerId, folderId: folder._id, status: { $in: ["ready", "uploading", "processing", "deleting"] } }),
   ]);
   if (hasChildren || hasFiles) throw new ApiError(409, "FOLDER_NOT_EMPTY", "Move or delete the folder contents before deleting this folder.");
   await ShareLink.updateMany(
     { ownerId, folderId: folder._id, isActive: true },
     { $set: { isActive: false, disabledAt: new Date() } },
+  );
+  // Keep trashed files restorable after their former folder is removed.
+  await File.updateMany(
+    { userId: ownerId, folderId: folder._id, status: { $in: ["trashed", "failed", "deleted"] } },
+    { $set: { folderId: folder.parentId ?? null } },
   );
   await folder.deleteOne();
   return { id: String(folder._id), deleted: true };

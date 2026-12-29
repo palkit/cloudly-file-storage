@@ -14,6 +14,17 @@ function positiveInteger(value, fallback, name) {
   return parsed;
 }
 
+const uploadChunkSizeBytes = positiveInteger(
+  process.env.UPLOAD_CHUNK_SIZE_BYTES,
+  10 * 1024 * 1024,
+  "UPLOAD_CHUNK_SIZE_BYTES",
+);
+const userStorageLimitBytes = positiveInteger(
+  process.env.USER_STORAGE_LIMIT_BYTES,
+  DEFAULT_USER_STORAGE_LIMIT_BYTES,
+  "USER_STORAGE_LIMIT_BYTES",
+);
+
 export const env = {
   nodeEnv: process.env.NODE_ENV ?? "development",
   port: positiveInteger(process.env.PORT, 5001, "PORT"),
@@ -35,21 +46,9 @@ export const env = {
     (process.env.NODE_ENV === "production" ? "none" : "lax"),
   authCookieSecure: process.env.AUTH_COOKIE_SECURE === "true" ||
     process.env.NODE_ENV === "production",
-  maxFileSizeBytes: positiveInteger(
-    process.env.MAX_FILE_SIZE_BYTES,
-    100 * 1024 * 1024,
-    "MAX_FILE_SIZE_BYTES",
-  ),
-  uploadChunkSizeBytes: positiveInteger(
-    process.env.UPLOAD_CHUNK_SIZE_BYTES,
-    10 * 1024 * 1024,
-    "UPLOAD_CHUNK_SIZE_BYTES",
-  ),
-  userStorageLimitBytes: positiveInteger(
-    process.env.USER_STORAGE_LIMIT_BYTES,
-    DEFAULT_USER_STORAGE_LIMIT_BYTES,
-    "USER_STORAGE_LIMIT_BYTES",
-  ),
+  maxFileSizeBytes: uploadChunkSizeBytes * 10_000,
+  uploadChunkSizeBytes,
+  userStorageLimitBytes,
   uploadConcurrency: positiveInteger(
     process.env.UPLOAD_CONCURRENCY,
     3,
