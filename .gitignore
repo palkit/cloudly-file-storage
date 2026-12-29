@@ -10,3 +10,4 @@ client/.env.*
 /Storage-App-main/
 /cloudreve-master/
 .DS_Store
+/docs
