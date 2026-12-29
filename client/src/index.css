@@ -89,8 +89,7 @@ html[data-theme="dark"] .cloudly-confirm-cancel:hover { background: #29364b; }
 }
 .drive-files-page { height: auto; min-height: 0; }
 .drive-library-panel { min-height: 0; }
-.drive-library-scroll { min-width: 0; }
-.drive-library-scroll { overscroll-behavior-y: auto; }
+.drive-library-scroll { min-width: 0; overscroll-behavior-y: auto; }
 .drive-selecting article { cursor: pointer; user-select: none; }
 .drive-selecting article button { cursor: pointer; }
 .drive-breadcrumb {
@@ -590,7 +589,6 @@ html[data-theme="dark"] .dark-theme-control:hover {
     align-items: flex-start;
     text-align: left;
   }
-  .overview-page .overview-activity-panel:has(.overview-empty-chart) > div:nth-child(3) { display: none; }
   html[data-theme="dark"] .overview-page .overview-stats,
   html[data-theme="dark"] .overview-page .overview-stat,
   html[data-theme="dark"] .overview-page .overview-panels > div,

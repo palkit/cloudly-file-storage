@@ -131,7 +131,7 @@ export default function DashboardPage() {
     </section>
 
     <section className="overview-panels mt-5 grid gap-4 xl:grid-cols-[1.3fr_0.7fr]">
-      <div className="overview-activity-panel order-2 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 xl:order-1">
+      <div className="order-2 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 xl:order-1">
         <div className="flex items-center justify-between gap-3"><div><h2 className="font-bold text-slate-900">Download activity</h2><p className="mt-1 text-xs text-slate-500">Grants and client reported completions · 14 days</p></div><ArrowUpRight size={17} className="shrink-0 text-slate-400" /></div>
         {activityTotals.grants || activityTotals.completions ? (
           <DownloadActivityChart days={activityDays} totals={activityTotals} />

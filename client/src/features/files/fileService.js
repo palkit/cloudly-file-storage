@@ -50,11 +50,6 @@ export async function moveFolder(folderId, parentId = null) {
   return data.folder;
 }
 
-export async function deleteFolder(folderId) {
-  const { data } = await apiClient.delete(`/api/v1/folders/${folderId}`);
-  return data.folder;
-}
-
 export async function searchDrive(query) {
   const { data } = await apiClient.get("/api/v1/drive/search", { params: { q: query } });
   return data;
@@ -68,11 +63,6 @@ export async function moveFile(fileId, folderId = null) {
 export async function requestFilePreview(fileId) {
   const { data } = await apiClient.post(`/api/v1/files/${fileId}/preview`);
   return data;
-}
-
-export async function deleteFile(fileId) {
-  const { data } = await apiClient.delete(`/api/v1/files/${fileId}`);
-  return data.file;
 }
 
 export async function queueDeletion(mode, items) {
@@ -111,11 +101,6 @@ export async function getTrashedFiles() {
 
 export async function restoreFile(fileId) {
   const { data } = await apiClient.post(`/api/v1/files/${fileId}/restore`);
-  return data.file;
-}
-
-export async function permanentlyDeleteFile(fileId) {
-  const { data } = await apiClient.delete(`/api/v1/files/${fileId}/permanent`);
   return data.file;
 }
 

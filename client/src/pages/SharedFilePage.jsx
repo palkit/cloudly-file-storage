@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { AlertCircle, Archive, ArrowDownToLine, Cloud, File, Folder, LockKeyhole, ShieldCheck } from "lucide-react";
+import { AlertCircle, Archive, ArrowDownToLine, Cloud, Folder, LockKeyhole, ShieldCheck } from "lucide-react";
 import toast from "react-hot-toast";
 import FileThumbnail from "../features/files/FileThumbnail.jsx";
 import FilePreviewDialog from "../features/files/FilePreviewDialog.jsx";
