@@ -1,0 +1,12 @@
+node_modules/
+client/dist/
+server/.env*
+!server/.env.example
+client/.env
+client/.env.local
+client/.env.*
+!client/.env.example
+/G_Drive_Clone-main/
+/Storage-App-main/
+/cloudreve-master/
+.DS_Store
