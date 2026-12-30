@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import toast from "react-hot-toast";
 import { getDeletionJobs } from "./fileService.js";
+import { createDeletionJobPoller } from "./deletionJobPoller.js";
 
 export default function DeletionQueueStatus({ userId }) {
   const [jobs, setJobs] = useState([]);
@@ -9,21 +10,19 @@ export default function DeletionQueueStatus({ userId }) {
   const notified = useRef(new Set());
 
   useEffect(() => {
-    let alive = true;
-    let fetching = false;
+    if (!userId) return undefined;
     const storageKey = `cloudly-deletion-notified-${userId}`;
     const activeKey = `cloudly-deletion-active-${userId}`;
+    const queuedKey = `cloudly-deletion-queued-${userId}`;
     try { notified.current = new Set(JSON.parse(localStorage.getItem(storageKey) ?? "[]")); } catch { /* Storage may be unavailable. */ }
     try { known.current = new Set(JSON.parse(localStorage.getItem(activeKey) ?? "[]")); } catch { /* Storage may be unavailable. */ }
     function saveKnown() {
       try { localStorage.setItem(activeKey, JSON.stringify([...known.current])); } catch { /* Storage may be unavailable. */ }
     }
-    async function refresh() {
-      if (fetching) return;
-      fetching = true;
-      try {
-        const result = await getDeletionJobs();
-        if (!alive) return;
+    const poller = createDeletionJobPoller({
+      loadJobs: getDeletionJobs,
+      initiallyActive: known.current.size > 0,
+      onJobs(result) {
         const active = result.filter((job) => job.state === "queued" || job.state === "running");
         setJobs(active);
         for (const job of result) {
@@ -42,17 +41,27 @@ export default function DeletionQueueStatus({ userId }) {
         }
         saveKnown();
         try { localStorage.setItem(storageKey, JSON.stringify([...notified.current].slice(-100))); } catch { /* Storage may be unavailable. */ }
-      } catch { /* Poll again when the API is available. */ }
-      finally { fetching = false; }
-    }
-    void refresh();
-    const timer = window.setInterval(() => void refresh(), 5000);
+      },
+    });
+    void poller.refresh();
     const onQueued = (event) => {
       if (event.detail?.id) { known.current.add(event.detail.id); saveKnown(); }
-      void refresh();
+      try { if (event.detail?.id) localStorage.setItem(queuedKey, event.detail.id); } catch { /* Storage may be unavailable. */ }
+      void poller.notifyQueued();
+    };
+    const onStorage = (event) => {
+      if (event.key !== queuedKey || !event.newValue) return;
+      known.current.add(event.newValue);
+      saveKnown();
+      void poller.notifyQueued();
     };
     window.addEventListener("cloudly:deletion-queued", onQueued);
-    return () => { alive = false; window.clearInterval(timer); window.removeEventListener("cloudly:deletion-queued", onQueued); };
+    window.addEventListener("storage", onStorage);
+    return () => {
+      poller.stop();
+      window.removeEventListener("cloudly:deletion-queued", onQueued);
+      window.removeEventListener("storage", onStorage);
+    };
   }, [userId]);
 
   if (!jobs.length) return null;
